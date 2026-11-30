@@ -7,7 +7,7 @@ function Camisa({ camisa, nombre, precio, imagen, descripcion, onAgregar, onEdit
       <p>{descripcion}</p>
       <strong>${precio.toLocaleString("es-CO")}</strong>
 
-      <button onClick={() => onAgregar({ nombre, precio })}>
+      <button onClick={() => onAgregar(camisa)}>
         Agregar al carrito
       </button>
 

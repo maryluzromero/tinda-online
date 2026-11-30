@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import Camisa from "./Camisa";
 import Carrito from "./Carrito";
@@ -14,6 +13,7 @@ function Catalogo() {
   const [carrito, setCarrito] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
+  const [finalizando, setFinalizando] = useState(false);
 
   useEffect(() => {
     fetch("http://localhost:8080/api/camisas")
@@ -23,15 +23,9 @@ function Catalogo() {
         }
         return respuesta.json();
       })
-      .then((datos) => {
-        setCamisas(datos);
-      })
-      .catch((error) => {
-        setError(error.message);
-      })
-      .finally(() => {
-        setCargando(false);
-      });
+      .then((datos) => setCamisas(datos))
+      .catch((error) => setError(error.message))
+      .finally(() => setCargando(false));
   }, []);
 
   const imagenes = {
@@ -41,137 +35,158 @@ function Catalogo() {
   };
 
   const agregarAlCarrito = (producto) => {
-    setCarrito((carritoActual) => [...carritoActual, producto]);
+    setCarrito((actual) => [...actual, producto]);
   };
+
   const guardarCamisa = (nuevaCamisa) => {
-  fetch("http://localhost:8080/api/camisas", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify(nuevaCamisa)
-  })
-    .then((respuesta) => {
-      if (!respuesta.ok) {
-        throw new Error("No se pudo guardar la camisa");
-      }
-      return respuesta.json();
+    fetch("http://localhost:8080/api/camisas", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(nuevaCamisa)
     })
-    .then(() => {
-      alert("Camisa registrada exitosamente");
+      .then((respuesta) => {
+        if (!respuesta.ok) throw new Error("No se pudo guardar la camisa");
+        return respuesta.json();
+      })
+      .then(() => {
+        alert("Camisa registrada exitosamente");
+        return fetch("http://localhost:8080/api/camisas");
+      })
+      .then((respuesta) => respuesta.json())
+      .then((datos) => setCamisas(datos))
+      .catch((error) => alert(error.message));
+  };
 
-      return fetch("http://localhost:8080/api/camisas");
+  const actualizarCamisa = (id, datosCamisa) => {
+    fetch(`http://localhost:8080/api/camisas/${id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(datosCamisa)
     })
-    .then((respuesta) => respuesta.json())
-    .then((datos) => {
-      setCamisas(datos);
+      .then((respuesta) => {
+        if (!respuesta.ok) throw new Error("No se pudo actualizar la camisa");
+        alert("Camisa actualizada exitosamente");
+        setCamisaEditar(null);
+        return fetch("http://localhost:8080/api/camisas");
+      })
+      .then((respuesta) => respuesta.json())
+      .then((datos) => setCamisas(datos))
+      .catch((error) => alert(error.message));
+  };
+
+  const eliminarCamisa = (id) => {
+    const confirmar = window.confirm(
+      "¿Estás seguro de que deseas eliminar esta camisa?"
+    );
+
+    if (!confirmar) return;
+
+    fetch(`http://localhost:8080/api/camisas/${id}`, {
+      method: "DELETE"
     })
-    .catch((error) => {
-      alert(error.message);
-    });
-};
-const actualizarCamisa = (id, datosCamisa) => {
-  fetch(`http://localhost:8080/api/camisas/${id}`, {
-    method: "PUT",
-    headers: {
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify(datosCamisa)
-  })
-    .then((respuesta) => {
-      if (!respuesta.ok) {
-        throw new Error("No se pudo actualizar la camisa");
-      }
+      .then((respuesta) => {
+        if (!respuesta.ok) throw new Error("No se pudo eliminar la camisa");
+        alert("Camisa eliminada exitosamente");
+        return fetch("http://localhost:8080/api/camisas");
+      })
+      .then((respuesta) => respuesta.json())
+      .then((datos) => setCamisas(datos))
+      .catch((error) => alert(error.message));
+  };
 
-      alert("Camisa actualizada exitosamente");
-      setCamisaEditar(null);
-
-      return fetch("http://localhost:8080/api/camisas");
-    })
-    .then((respuesta) => respuesta.json())
-    .then((datos) => {
-      setCamisas(datos);
-    })
-    .catch((error) => {
-      alert(error.message);
-    });
-};
-const eliminarCamisa = (id) => {
-  const confirmar = window.confirm(
-    "¿Estás seguro de que deseas eliminar esta camisa?"
-  );
-
-  if (!confirmar) {
-    return;
-  }
-
-  fetch(`http://localhost:8080/api/camisas/${id}`, {
-    method: "DELETE"
-  })
-    .then((respuesta) => {
-      if (!respuesta.ok) {
-        throw new Error("No se pudo eliminar la camisa");
-      }
-
-      alert("Camisa eliminada exitosamente");
-
-      return fetch("http://localhost:8080/api/camisas");
-    })
-    .then((respuesta) => respuesta.json())
-    .then((datos) => {
-      setCamisas(datos);
-    })
-    .catch((error) => {
-      alert(error.message);
-    });
-};
   const eliminarDelCarrito = (indice) => {
-  setCarrito((carritoActual) =>
-    carritoActual.filter((producto, index) => index !== indice)
-  );
-};
+    setCarrito((actual) =>
+      actual.filter((producto, index) => index !== indice)
+    );
+  };
 
-const vaciarCarrito = () => {
-  setCarrito([]);
-};
+  const vaciarCarrito = () => {
+    setCarrito([]);
+  };
 
-  if (cargando) {
-    return <p>Cargando catálogo...</p>;
-  }
+  const finalizarCompra = async () => {
+    if (carrito.length === 0) {
+      alert("El carrito está vacío.");
+      return;
+    }
 
-  if (error) {
-    return <p>Error al cargar: {error}</p>;
-  }
+    setFinalizando(true);
+
+    try {
+      const respuesta = await fetch("http://localhost:8080/api/pedidos", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          idUsuario: 1,
+          items: carrito.map((producto) => ({
+            idCamisa: producto.idCamisa,
+            cantidad: 1
+          }))
+        })
+      });
+
+      const datos = await respuesta.json();
+
+      if (!respuesta.ok) {
+        throw new Error(
+          datos.detail || datos.message || "No se pudo registrar la compra."
+        );
+      }
+
+      alert(
+        `¡Compra registrada correctamente!\nPedido: ${datos.idPedido}\nTotal: $${Number(datos.total).toLocaleString("es-CO")}`
+      );
+
+      setCarrito([]);
+
+      const actualizacion = await fetch("http://localhost:8080/api/camisas");
+
+      if (actualizacion.ok) {
+        const nuevasCamisas = await actualizacion.json();
+        setCamisas(nuevasCamisas);
+      }
+    } catch (error) {
+      alert(error.message);
+    } finally {
+      setFinalizando(false);
+    }
+  };
+
+  if (cargando) return <p>Cargando catálogo...</p>;
+  if (error) return <p>Error al cargar: {error}</p>;
 
   return (
     <section id="catalogo">
       <h2>Nuestro catálogo</h2>
-     <FormularioCamisa
-  onGuardar={guardarCamisa}
-  camisaEditar={camisaEditar}
-  onActualizar={actualizarCamisa}
-  onCancelarEdicion={() => setCamisaEditar(null)}
-/>
+
+      <FormularioCamisa
+        onGuardar={guardarCamisa}
+        camisaEditar={camisaEditar}
+        onActualizar={actualizarCamisa}
+        onCancelarEdicion={() => setCamisaEditar(null)}
+      />
 
       <Carrito
-  productos={carrito}
-  onEliminar={eliminarDelCarrito}
-  onVaciar={vaciarCarrito}
-/>
+        productos={carrito}
+        onEliminar={eliminarDelCarrito}
+        onVaciar={vaciarCarrito}
+        onFinalizarCompra={finalizarCompra}
+        finalizando={finalizando}
+      />
 
       <div className="lista-camisas">
         {camisas.map((camisa) => (
           <Camisa
-  key={camisa.idCamisa}
-  camisa={camisa}
-  nombre={camisa.nombre}
-  precio={Number(camisa.precio)}
-  imagen={imagenes[camisa.idCamisa] || camisa1}
-  descripcion={`Talla: ${camisa.talla} | Color: ${camisa.color} | Stock: ${camisa.stock}`}
-  onAgregar={agregarAlCarrito}
-  onEditar={setCamisaEditar}
-  onEliminar={eliminarCamisa}
-/>
+            key={camisa.idCamisa}
+            camisa={camisa}
+            nombre={camisa.nombre}
+            precio={Number(camisa.precio)}
+            imagen={imagenes[camisa.idCamisa] || camisa1}
+            descripcion={`Talla: ${camisa.talla} | Color: ${camisa.color} | Stock: ${camisa.stock}`}
+            onAgregar={agregarAlCarrito}
+            onEditar={setCamisaEditar}
+            onEliminar={eliminarCamisa}
+          />
         ))}
       </div>
     </section>

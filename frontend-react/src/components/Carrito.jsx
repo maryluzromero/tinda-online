@@ -1,13 +1,19 @@
 
-function Carrito({ productos, onEliminar, onVaciar }) {
+function Carrito({
+  productos,
+  onEliminar,
+  onVaciar,
+  onFinalizarCompra,
+  finalizando
+}) {
   const total = productos.reduce(
-    (suma, producto) => suma + producto.precio,
+    (suma, producto) => suma + Number(producto.precio),
     0
   );
 
   return (
     <section className="carrito">
-     <h2>Mi carrito de compras ({productos.length})</h2>
+      <h2>Mi carrito de compras ({productos.length})</h2>
 
       {productos.length === 0 ? (
         <p>Tu carrito está vacío.</p>
@@ -17,7 +23,7 @@ function Carrito({ productos, onEliminar, onVaciar }) {
             <div className="producto-carrito" key={index}>
               <p>
                 {producto.nombre} - $
-                {producto.precio.toLocaleString("es-CO")}
+                {Number(producto.precio).toLocaleString("es-CO")}
               </p>
 
               <button onClick={() => onEliminar(index)}>
@@ -33,6 +39,13 @@ function Carrito({ productos, onEliminar, onVaciar }) {
           <button onClick={onVaciar}>
             Vaciar carrito
           </button>
+
+          <button
+            onClick={onFinalizarCompra}
+            disabled={finalizando}
+          >
+            {finalizando ? "Procesando compra..." : "Finalizar compra"}
+          </button>
         </>
       )}
     </section>
@@ -40,4 +53,5 @@ function Carrito({ productos, onEliminar, onVaciar }) {
 }
 
 export default Carrito;
+
 
