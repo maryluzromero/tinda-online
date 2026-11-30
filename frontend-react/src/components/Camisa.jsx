@@ -1,5 +1,5 @@
 
-function Camisa({ nombre, precio, imagen, descripcion, onAgregar }) {
+function Camisa({ camisa, nombre, precio, imagen, descripcion, onAgregar, onEditar, onEliminar }) {
   return (
     <article className="camisa">
       <img src={imagen} alt={nombre} />
@@ -9,6 +9,14 @@ function Camisa({ nombre, precio, imagen, descripcion, onAgregar }) {
 
       <button onClick={() => onAgregar({ nombre, precio })}>
         Agregar al carrito
+      </button>
+
+      <button onClick={() => onEditar(camisa)}>
+        Editar
+      </button>
+
+      <button onClick={() => onEliminar(camisa.idCamisa)}>
+        Eliminar
       </button>
     </article>
   );
