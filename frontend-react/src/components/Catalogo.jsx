@@ -78,7 +78,7 @@ function Catalogo() {
 
   const eliminarCamisa = (id) => {
     const confirmar = window.confirm(
-      "Â¿EstÃ¡s seguro de que deseas eliminar esta camisa?"
+      "estas seguro de que deseas eliminar esta camisa?"
     );
 
     if (!confirmar) return;
@@ -108,7 +108,7 @@ function Catalogo() {
 
   const finalizarCompra = async () => {
     if (carrito.length === 0) {
-      alert("El carrito estÃ¡ vacÃ­o.");
+      alert("El carrito esta vacio.");
       return;
     }
 
@@ -136,7 +136,7 @@ function Catalogo() {
       }
 
       alert(
-        `Â¡Compra registrada correctamente!\nPedido: ${datos.idPedido}\nTotal: $${Number(datos.total).toLocaleString("es-CO")}`
+        `Compra registrada correctamente!\nPedido: ${datos.idPedido}\nTotal: $${Number(datos.total).toLocaleString("es-CO")}`
       );
 
       setCarrito([]);
@@ -154,12 +154,12 @@ function Catalogo() {
     }
   };
 
-  if (cargando) return <p>Cargando catÃ¡logo...</p>;
+  if (cargando) return <p>Cargando catalogo...</p>;
   if (error) return <p>Error al cargar: {error}</p>;
 
   return (
     <section id="catalogo">
-      <h2>Nuestro catÃ¡logo</h2>
+      <h2>Nuestro catalogo</h2>
 
       <FormularioCamisa
   key={camisaEditar?.idCamisa || "nuevo"}
