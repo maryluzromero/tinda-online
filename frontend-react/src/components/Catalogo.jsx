@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+﻿import { useState, useEffect } from "react";
 import Camisa from "./Camisa";
 import Carrito from "./Carrito";
 import FormularioCamisa from "./FormularioCamisa";
@@ -6,7 +6,9 @@ import FormularioCamisa from "./FormularioCamisa";
 import camisa1 from "../assets/img/camisa1.jpg";
 import camisa2 from "../assets/img/camisa2.jpg";
 import camisa3 from "../assets/img/camisa3.jpg";
-
+// ID temporal del usuario de prueba registrado en la base de datos.
+// Se reemplazará cuando se implemente el inicio de sesión.
+const ID_USUARIO_PRUEBA = 1;
 function Catalogo() {
   const [camisas, setCamisas] = useState([]);
   const [camisaEditar, setCamisaEditar] = useState(null);
@@ -76,7 +78,7 @@ function Catalogo() {
 
   const eliminarCamisa = (id) => {
     const confirmar = window.confirm(
-      "¿Estás seguro de que deseas eliminar esta camisa?"
+      "Â¿EstÃ¡s seguro de que deseas eliminar esta camisa?"
     );
 
     if (!confirmar) return;
@@ -106,7 +108,7 @@ function Catalogo() {
 
   const finalizarCompra = async () => {
     if (carrito.length === 0) {
-      alert("El carrito está vacío.");
+      alert("El carrito estÃ¡ vacÃ­o.");
       return;
     }
 
@@ -117,7 +119,7 @@ function Catalogo() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          idUsuario: 1,
+          idUsuario: ID_USUARIO_PRUEBA,
           items: carrito.map((producto) => ({
             idCamisa: producto.idCamisa,
             cantidad: 1
@@ -134,7 +136,7 @@ function Catalogo() {
       }
 
       alert(
-        `¡Compra registrada correctamente!\nPedido: ${datos.idPedido}\nTotal: $${Number(datos.total).toLocaleString("es-CO")}`
+        `Â¡Compra registrada correctamente!\nPedido: ${datos.idPedido}\nTotal: $${Number(datos.total).toLocaleString("es-CO")}`
       );
 
       setCarrito([]);
@@ -152,12 +154,12 @@ function Catalogo() {
     }
   };
 
-  if (cargando) return <p>Cargando catálogo...</p>;
+  if (cargando) return <p>Cargando catÃ¡logo...</p>;
   if (error) return <p>Error al cargar: {error}</p>;
 
   return (
     <section id="catalogo">
-      <h2>Nuestro catálogo</h2>
+      <h2>Nuestro catÃ¡logo</h2>
 
       <FormularioCamisa
   key={camisaEditar?.idCamisa || "nuevo"}
@@ -182,7 +184,7 @@ function Catalogo() {
             camisa={camisa}
             nombre={camisa.nombre}
             precio={Number(camisa.precio)}
-            imagen={imagenes[camisa.categoria?.idCategoria] || camisa1}
+            imagen={imagenes[camisa.idCamisa] || camisa1}
             descripcion={`Talla: ${camisa.talla} | Color: ${camisa.color} | Stock: ${camisa.stock}`}
             onAgregar={agregarAlCarrito}
             onEditar={setCamisaEditar}
