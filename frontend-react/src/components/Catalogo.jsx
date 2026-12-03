@@ -29,10 +29,10 @@ function Catalogo() {
   }, []);
 
   const imagenes = {
-    1: camisa1,
-    2: camisa2,
-    3: camisa3
-  };
+  1: camisa1,
+  2: camisa2,
+  3: camisa3
+};
 
   const agregarAlCarrito = (producto) => {
     setCarrito((actual) => [...actual, producto]);
@@ -160,11 +160,12 @@ function Catalogo() {
       <h2>Nuestro catálogo</h2>
 
       <FormularioCamisa
-        onGuardar={guardarCamisa}
-        camisaEditar={camisaEditar}
-        onActualizar={actualizarCamisa}
-        onCancelarEdicion={() => setCamisaEditar(null)}
-      />
+  key={camisaEditar?.idCamisa || "nuevo"}
+  onGuardar={guardarCamisa}
+  camisaEditar={camisaEditar}
+  onActualizar={actualizarCamisa}
+  onCancelarEdicion={() => setCamisaEditar(null)}
+/>
 
       <Carrito
         productos={carrito}
@@ -181,7 +182,7 @@ function Catalogo() {
             camisa={camisa}
             nombre={camisa.nombre}
             precio={Number(camisa.precio)}
-            imagen={imagenes[camisa.idCamisa] || camisa1}
+            imagen={imagenes[camisa.categoria?.idCategoria] || camisa1}
             descripcion={`Talla: ${camisa.talla} | Color: ${camisa.color} | Stock: ${camisa.stock}`}
             onAgregar={agregarAlCarrito}
             onEditar={setCamisaEditar}

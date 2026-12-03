@@ -1,26 +1,27 @@
 
-import { useState, useEffect } from "react";
 
-function FormularioCamisa({ onGuardar, camisaEditar, onActualizar, onCancelarEdicion }) {
-  const [nombre, setNombre] = useState("");
-  const [talla, setTalla] = useState("");
-  const [color, setColor] = useState("");
-  const [precio, setPrecio] = useState("");
-  const [stock, setStock] = useState("");
-  const [categoria, setCategoria] = useState("1");
+import { useState } from "react";
 
-  useEffect(() => {
-    if (camisaEditar) {
-      setNombre(camisaEditar.nombre);
-      setTalla(camisaEditar.talla);
-      setColor(camisaEditar.color);
-      setPrecio(camisaEditar.precio);
-      setStock(camisaEditar.stock);
-      setCategoria(String(camisaEditar.categoria?.idCategoria || 1));
-    } else {
-      limpiarFormulario();
-    }
-  }, [camisaEditar]);
+function FormularioCamisa({
+  onGuardar,
+  camisaEditar,
+  onActualizar,
+  onCancelarEdicion
+}) {
+ 
+  const [nombre, setNombre] = useState(camisaEditar?.nombre || "");
+  const [talla, setTalla] = useState(camisaEditar?.talla || "");
+  const [color, setColor] = useState(camisaEditar?.color || "");
+  const [precio, setPrecio] = useState(
+    String(camisaEditar?.precio ?? "")
+  );
+  const [stock, setStock] = useState(
+    String(camisaEditar?.stock ?? "")
+  );
+  const [categoria, setCategoria] = useState(
+    String(camisaEditar?.categoria?.idCategoria || 1)
+  );
+
 
   const limpiarFormulario = () => {
     setNombre("");
@@ -30,6 +31,8 @@ function FormularioCamisa({ onGuardar, camisaEditar, onActualizar, onCancelarEdi
     setStock("");
     setCategoria("1");
   };
+
+ 
 
   const manejarEnvio = (e) => {
     e.preventDefault();
@@ -52,6 +55,11 @@ function FormularioCamisa({ onGuardar, camisaEditar, onActualizar, onCancelarEdi
     }
 
     limpiarFormulario();
+  };
+
+  const cancelarEdicion = () => {
+    limpiarFormulario();
+    onCancelarEdicion();
   };
 
   return (
@@ -113,17 +121,14 @@ function FormularioCamisa({ onGuardar, camisaEditar, onActualizar, onCancelarEdi
         </select>
 
         <button type="submit">
-  {camisaEditar ? "Actualizar camisa" : "Guardar camisa"}
-</button>
+          {camisaEditar ? "Actualizar camisa" : "Guardar camisa"}
+        </button>
 
-{camisaEditar && (
-  <button type="button" onClick={() => {
-    limpiarFormulario();
-    onCancelarEdicion();
-  }}>
-    Cancelar edición
-  </button>
-)}
+        {camisaEditar && (
+          <button type="button" onClick={cancelarEdicion}>
+            Cancelar edición
+          </button>
+        )}
       </form>
     </section>
   );
